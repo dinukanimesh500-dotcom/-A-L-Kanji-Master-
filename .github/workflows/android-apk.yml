@@ -37,19 +37,21 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Align JVM targets
+          
+- name: Align JVM targets
         run: |
           cat > /tmp/jvm17.init.gradle <<'EOF'
-          allprojects {
-            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-              sourceCompatibility = '17'
-              targetCompatibility = '17'
+          gradle.projectsEvaluated {
+            allprojects {
+              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                sourceCompatibility = '17'
+                targetCompatibility = '17'
+              }
             }
           }
           EOF
 
-      - name: Run tests
+- name: Run tests
         working-directory: alkanji_next
         run: gradle -I /tmp/jvm17.init.gradle :app:testDebugUnitTest
 
