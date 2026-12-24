@@ -1,4 +1,3 @@
-
 name: Build A-L Kanji Master APK
 
 on:
@@ -37,8 +36,8 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-          
-- name: Align JVM targets
+
+      - name: Align JVM targets
         run: |
           cat > /tmp/jvm17.init.gradle <<'EOF'
           gradle.projectsEvaluated {
@@ -51,7 +50,7 @@ jobs:
           }
           EOF
 
-- name: Run tests
+      - name: Run tests
         working-directory: alkanji_next
         run: gradle -I /tmp/jvm17.init.gradle :app:testDebugUnitTest
 
