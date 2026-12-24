@@ -1,3 +1,4 @@
+
 name: Build A-L Kanji Master APK
 
 on:
@@ -37,16 +38,28 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Align JVM targets
+        run: |
+          cat > /tmp/jvm17.init.gradle <<'EOF'
+          allprojects {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+            }
+          }
+          EOF
+
       - name: Run tests
         working-directory: alkanji_next
-        run: gradle :app:testDebugUnitTest
+        run: gradle -I /tmp/jvm17.init.gradle :app:testDebugUnitTest
 
       - name: Build APK
         working-directory: alkanji_next
-        run: gradle :app:assembleDebug
+        run: gradle -I /tmp/jvm17.init.gradle :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: A-L-Kanji-Master-debug-apk
           path: alkanji_next/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
